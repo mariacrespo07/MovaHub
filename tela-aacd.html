@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MovaHub | Solicitações</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS próprio -->
+    <link rel="stylesheet" href="tela-aacd.css?v=3">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header class="topbar">
+        <div class="container-fluid px-4 px-lg-5">
+
+            <div class="topbar-inner d-flex align-items-center">
+
+                <div class="d-flex align-items-center">
+                    <a class="brand" href="#">
+                        Mova<span>Hub</span>
+                    </a>
+
+                    <span class="org-pill">AACD</span>
+                </div>
+
+                <nav class="nav nav-links mx-auto">
+                    <a class="nav-link active" href="#solicitacoes" data-section="solicitacoes">
+                        Solicitações
+                    </a>
+
+                    <a class="nav-link" href="#fabricantes" data-section="fabricantes">
+                        Fabricantes
+                    </a>
+
+                    <a class="nav-link" href="#novos-fabricantes" data-section="novos-fabricantes">
+                        Novos fabricantes
+                        <span class="nav-badge d-none" id="newManufacturersBadge"></span>
+                    </a>
+                </nav>
+
+                <div class="top-actions d-flex align-items-center">
+
+                    <button class="btn btn-new"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newRequestModal">
+
+                        <i class="bi bi-plus-lg me-2"></i>
+                        Nova solicitação
+
+                    </button>
+
+                    <a class="logout" href="#" id="logoutButton">
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Sair
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="container-fluid">
+
+        <!-- CARDS DE RESUMO (preenchidos pelo JavaScript) -->
+        <section class="row g-3 stats-row" id="statsRow">
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+
+                    <div class="stat-icon red">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+
+                    <div>
+                        <div class="stat-number red" id="activeCount">0</div>
+                        <div class="stat-label">Solicitações ativas</div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+
+                    <div class="stat-icon orange">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+
+                    <div>
+                        <div class="stat-number orange" id="productionCount">0</div>
+                        <div class="stat-label">Em produção</div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <div>
+                        <div class="stat-number green" id="doneCount">0</div>
+                        <div class="stat-label">Concluídas</div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- TABELA DE SOLICITAÇÕES -->
+        <section class="table-card" id="solicitacoes">
+
+            <h1 class="table-heading">
+                Todas as solicitações
+            </h1>
+
+            <div class="table-responsive">
+
+                <table class="table requests-table" id="requestsTable">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Paciente</th>
+                            <th>Tipo de prótese</th>
+                            <th>Urgência</th>
+                            <th>Status</th>
+                            <th>Fabricante</th>
+                            <th>Prazo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <!-- Linhas criadas pelo JavaScript a partir da API -->
+                    <tbody id="requestsBody"></tbody>
+
+                </table>
+
+                <!-- Mensagem exibida quando não há dados (ou a API falhou) -->
+                <div class="empty-state" id="emptyState">
+                    <p class="empty-title" id="emptyTitle">Carregando solicitações...</p>
+                    <p class="empty-text" id="emptyText"></p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEÇÃO: FABRICANTES DISPONÍVEIS -->
+        <section class="d-none" id="fabricantesSection">
+
+            <div class="section-head">
+                <h1 class="section-title">Fabricantes disponíveis</h1>
+                <span class="section-count" id="manufacturersCount"></span>
+            </div>
+
+            <!-- Cards criados pelo JavaScript a partir da API -->
+            <div class="row g-3" id="manufacturersGrid"></div>
+
+            <!-- Mensagem exibida quando não há dados (ou a API falhou) -->
+            <div class="empty-state table-card" id="manufacturersEmpty">
+                <p class="empty-title" id="manufacturersTitle">Carregando fabricantes...</p>
+                <p class="empty-text" id="manufacturersText"></p>
+            </div>
+
+        </section>
+
+
+        <!-- SEÇÃO: NOVOS FABRICANTES -->
+        <section class="d-none" id="novosFabricantesSection">
+
+            <div class="section-head section-head-wide">
+
+                <div>
+                    <h1 class="section-title section-title-lg">Novos fabricantes</h1>
+                    <p class="section-sub">
+                        Analise os interessados em fazer parte da rede e aprove novos parceiros.
+                    </p>
+                </div>
+
+                <span class="pending-pill d-none" id="pendingPill"></span>
+
+            </div>
+
+            <!-- Cards criados pelo JavaScript a partir da API -->
+            <div class="row g-3" id="newManufacturersGrid"></div>
+
+            <!-- Mensagem exibida quando não há dados (ou a API falhou) -->
+            <div class="empty-state table-card" id="newManufacturersEmpty">
+                <p class="empty-title" id="newManufacturersTitle">Carregando...</p>
+                <p class="empty-text" id="newManufacturersText"></p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MODAL: NOVA SOLICITAÇÃO -->
+    <div class="modal fade" id="newRequestModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <form class="modal-content" id="newRequestForm">
+
+                <div class="modal-header px-4 py-3">
+
+                    <h2 class="modal-title fs-5">
+                        Nova solicitação
+                    </h2>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="patientName">
+                            Nome do paciente
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="patientName"
+                            required
+                            placeholder="Ex.: Ana Souza">
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label" for="prosthesisType">
+                            Tipo de prótese
+                        </label>
+
+                        <select class="form-select" id="prosthesisType" required>
+
+                            <option value="">Selecione...</option>
+                            <option>Prótese de mão</option>
+                            <option>Prótese de braço</option>
+                            <option>Prótese de perna</option>
+                            <option>Prótese de pé</option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label" for="urgency">
+                            Urgência
+                        </label>
+
+                        <!-- Os values seguem o enum Urgencia do Spring Boot -->
+                        <select class="form-select" id="urgency">
+
+                            <option value="ALTA">Alta</option>
+                            <option value="MEDIA" selected>Média</option>
+                            <option value="BAIXA">Baixa</option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label" for="deadline">
+                            Prazo desejado
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="deadline"
+                            type="date">
+                    </div>
+
+
+                    <div>
+                        <label class="form-label d-block">
+                            Imagens da prótese
+                        </label>
+
+                        <!-- Campo nativo escondido (continua funcionando e acessível pelo teclado) -->
+                        <input
+                            class="visually-hidden"
+                            id="prosthesisImages"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple>
+
+                        <!-- Botão que abre a seleção de arquivos -->
+                        <label class="btn-upload" for="prosthesisImages">
+                            <i class="bi bi-image"></i>
+                            Adicionar imagens
+                        </label>
+
+                        <div class="form-text">
+                            Até 5 imagens (JPG, PNG ou WebP), com no máximo 5 MB cada.
+                        </div>
+
+                        <div class="image-previews" id="imagePreviews"></div>
+
+                        <div class="text-danger small mt-2 d-none" id="imageError"></div>
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="btn btn-primary-mova" id="submitButton">
+                        Criar solicitação
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODAL: SOLICITAR MATCH -->
+    <div class="modal fade" id="matchModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <form class="modal-content" id="matchForm">
+
+                <div class="modal-header px-4 py-3">
+
+                    <h2 class="modal-title fs-5" id="matchTitle">
+                        Solicitar match
+                    </h2>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body p-4">
+
+                    <div id="matchFields">
+                        <label class="form-label" for="matchRequestSelect">
+                            Qual solicitação você quer enviar?
+                        </label>
+
+                        <select class="form-select" id="matchRequestSelect"></select>
+                    </div>
+
+                    <p class="text-secondary mb-0 d-none" id="matchEmpty">
+                        Não há solicitações ativas sem fabricante no momento.
+                    </p>
+
+                </div>
+
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="btn btn-primary-mova" id="matchSubmit">
+                        Solicitar match
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODAL: DETALHES -->
+    <div class="modal fade" id="detailsModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header px-4 py-3">
+
+                    <h2 class="modal-title fs-5" id="detailsTitle">
+                        Detalhes da solicitação
+                    </h2>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-4" id="detailsContent"></div>
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button class="btn btn-light" data-bs-dismiss="modal">
+                        Fechar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- NOTIFICAÇÃO -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+        <div id="appToast" class="toast">
+
+            <div class="toast-header">
+
+                <strong class="me-auto">MovaHub</strong>
+
+                <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="toast">
+                </button>
+
+            </div>
+
+            <div class="toast-body" id="toastMessage">
+                Ação realizada.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript próprio -->
+    <script src="tela-aacd.js?v=3"></script>
+
+</body>
+</html>

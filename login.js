@@ -4,7 +4,13 @@ const campoSenha = document.getElementById('senha');
 const btnOlho = document.getElementById('btnOlho');
 const btnEntrar = form.querySelector('.btn-entrar');
 
-// caixa de mensagem criada via JS (serve para erro e para sucesso)
+// Tela que abre depois do login, de acordo com o data-tipo do formulário
+const destinos = {
+  aacd: 'tela-aacd.html',
+  fabricante: 'tela-fabricante.html'
+};
+
+// caixa de mensagem criada via JS
 const caixaMsg = document.createElement('div');
 caixaMsg.className = 'alert d-none';
 caixaMsg.setAttribute('role', 'alert');
@@ -21,13 +27,8 @@ function mostrarMensagem(msg, tipo) {
   caixaMsg.className = `alert alert-${tipo}`; // 'danger' ou 'success'
 }
 
-function esconderMensagem() {
-  caixaMsg.classList.add('d-none');
-}
-
-form.addEventListener('submit', async (e) => {
+form.addEventListener('submit', (e) => {
   e.preventDefault();
-  esconderMensagem();
 
   const emailOk = campoEmail.checkValidity();
   const senhaOk = campoSenha.checkValidity();
@@ -35,48 +36,12 @@ form.addEventListener('submit', async (e) => {
   campoSenha.classList.toggle('is-invalid', !senhaOk);
   if (!emailOk || !senhaOk) return;
 
+  // Sem back-end por enquanto: qualquer e-mail/senha válidos entram
   btnEntrar.disabled = true;
-  btnEntrar.textContent = 'Entrando...';
+  btnEntrar.textContent = 'Redirecionando...';
+  mostrarMensagem('Login efetuado com sucesso!', 'success');
 
-  let loginOk = false;
-
-  try {
-    const resposta = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: campoEmail.value.trim(),
-        senha: campoSenha.value,
-        tipo: form.dataset.tipo
-      })
-    });
-
-    let dados;
-    try {
-      dados = await resposta.json();
-    } catch {
-      mostrarMensagem(`Resposta inesperada (HTTP ${resposta.status}). Abra a página por http://127.0.0.1:8000.`, 'danger');
-      return;
-    }
-
-    if (resposta.ok) {
-      loginOk = true;
-      mostrarMensagem(`Login efetuado com sucesso! Bem-vindo(a), ${dados.nome}.`, 'success');
-      btnEntrar.textContent = 'Redirecionando...';
-      setTimeout(() => {
-        window.location.href = dados.redirect;
-      }, 1500);
-    } else {
-      mostrarMensagem(dados.erro || 'Não foi possível entrar.', 'danger');
-    }
-  } catch (err) {
-    console.error(err);
-    mostrarMensagem('Não foi possível conectar ao servidor. Ele está rodando?', 'danger');
-  } finally {
-    // em caso de sucesso, o botão fica travado até o redirecionamento
-    if (!loginOk) {
-      btnEntrar.disabled = false;
-      btnEntrar.textContent = 'Entrar na plataforma';
-    }
-  }
+  setTimeout(() => {
+    window.location.href = destinos[form.dataset.tipo];
+  }, 1000);
 });

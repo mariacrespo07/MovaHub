@@ -67,7 +67,7 @@ def autenticar(email: str, senha: str, tipo: str):
             for v in vinculos:
                 v["administrador"] = bool(v["administrador"])
             dados["vinculos"] = vinculos  # um usuário pode ter vários fabricantes
-            dados["redirect"] = "dashboard-fabricante.html"
+            dados["redirect"] = "tela-fabricante.html"
 
         return dados, None
     finally:
