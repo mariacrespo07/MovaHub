@@ -1,47 +1,33 @@
-const form = document.getElementById('formLogin');
-const campoEmail = document.getElementById('email');
-const campoSenha = document.getElementById('senha');
-const btnOlho = document.getElementById('btnOlho');
-const btnEntrar = form.querySelector('.btn-entrar');
+const form = document.getElementById("formLogin");
+const campoSenha = document.getElementById("senha");
+const btnOlho = document.getElementById("btnOlho");
+const iconeOlho = btnOlho.querySelector("i");
 
-// Tela que abre depois do login, de acordo com o data-tipo do formulário
-const destinos = {
-  aacd: 'tela-aacd.html',
-  fabricante: 'tela-fabricante.html'
-};
-
-// caixa de mensagem criada via JS
-const caixaMsg = document.createElement('div');
-caixaMsg.className = 'alert d-none';
-caixaMsg.setAttribute('role', 'alert');
-btnEntrar.before(caixaMsg);
-
-btnOlho.addEventListener('click', () => {
-  const mostrando = campoSenha.type === 'text';
-  campoSenha.type = mostrando ? 'password' : 'text';
-  btnOlho.querySelector('i').className = mostrando ? 'bi bi-eye' : 'bi bi-eye-slash';
+// Mostrar / esconder senha
+btnOlho.addEventListener("click", () => {
+  const estaOculta = campoSenha.type === "password";
+  campoSenha.type = estaOculta ? "text" : "password";
+  iconeOlho.classList.toggle("bi-eye", !estaOculta);
+  iconeOlho.classList.toggle("bi-eye-slash", estaOculta);
 });
 
-function mostrarMensagem(msg, tipo) {
-  caixaMsg.textContent = msg;
-  caixaMsg.className = `alert alert-${tipo}`; // 'danger' ou 'success'
-}
+// Validação e redirecionamento
+form.addEventListener("submit", (evento) => {
+  evento.preventDefault();
 
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
+  form.querySelectorAll(".campo").forEach((campo) => {
+    campo.classList.toggle("is-invalid", !campo.checkValidity());
+  });
 
-  const emailOk = campoEmail.checkValidity();
-  const senhaOk = campoSenha.checkValidity();
-  campoEmail.classList.toggle('is-invalid', !emailOk);
-  campoSenha.classList.toggle('is-invalid', !senhaOk);
-  if (!emailOk || !senhaOk) return;
+  if (!form.checkValidity()) return;
 
-  // Sem back-end por enquanto: qualquer e-mail/senha válidos entram
-  btnEntrar.disabled = true;
-  btnEntrar.textContent = 'Redirecionando...';
-  mostrarMensagem('Login efetuado com sucesso!', 'success');
+  // Usa o data-destino do formulário, se existir.
+  // Se não existir, decide pelo nome da página de login.
+  const destino =
+    form.dataset.destino ||
+    (location.pathname.includes("fabricante")
+      ? "tela-fabricante.html"
+      : "tela-aacd.html");
 
-  setTimeout(() => {
-    window.location.href = destinos[form.dataset.tipo];
-  }, 1000);
+  window.location.href = destino;
 });

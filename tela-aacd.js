@@ -618,6 +618,11 @@ document.getElementById("newRequestForm").addEventListener("submit", async event
     const dateValue = document.getElementById("deadline").value;
 
 
+    const hoursValue = document.getElementById("printHours").value;
+
+    const gramsValue = document.getElementById("filamentGrams").value;
+
+
     const payload = {
 
         paciente: document.getElementById("patientName").value.trim(),
@@ -626,7 +631,15 @@ document.getElementById("newRequestForm").addEventListener("submit", async event
 
         urgencia: document.getElementById("urgency").value,
 
-        prazo: dateValue || null
+        prazo: dateValue || null,
+
+        material: document.getElementById("material").value,
+
+        tipoFilamento: document.getElementById("filamentType").value.trim() || null,
+
+        tempoEstimadoMin: hoursValue ? Math.round(Number(hoursValue) * 60) : null,
+
+        filamentoGramas: gramsValue ? Number(gramsValue) : null
 
     };
 

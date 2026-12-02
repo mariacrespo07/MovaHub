@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- CSS próprio -->
-    <link rel="stylesheet" href="tela-aacd.css?v=3">
+    <link rel="stylesheet" href="tela-aacd.css?v=4">
 </head>
 
 <body>
@@ -291,6 +291,74 @@
 
 
                     <div class="mb-3">
+                        <label class="form-label" for="material">
+                            Material
+                        </label>
+
+                        <!-- Define quais fabricantes recebem o pedido (os que imprimem esse material) -->
+                        <select class="form-select" id="material" required>
+
+                            <option value="">Selecione...</option>
+                            <option>PLA</option>
+                            <option>PETG</option>
+                            <option>ABS</option>
+                            <option>TPU</option>
+                            <option>Nylon</option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label" for="filamentType">
+                            Tipo de filamento
+                            <span class="text-secondary fw-normal">(opcional)</span>
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="filamentType"
+                            maxlength="100"
+                            placeholder="Ex.: PLA reforçado">
+                    </div>
+
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-6">
+                            <label class="form-label" for="printHours">
+                                Tempo estimado (h)
+                                <span class="text-secondary fw-normal">(opcional)</span>
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="printHours"
+                                type="number"
+                                min="0.5"
+                                step="0.5"
+                                placeholder="Ex.: 18,5">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label" for="filamentGrams">
+                                Filamento estimado (g)
+                                <span class="text-secondary fw-normal">(opcional)</span>
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="filamentGrams"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="Ex.: 340">
+                        </div>
+
+                    </div>
+
+
+                    <div class="mb-3">
                         <label class="form-label" for="deadline">
                             Prazo desejado
                         </label>
@@ -483,7 +551,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- JavaScript próprio -->
-    <script src="tela-aacd.js?v=3"></script>
+    <script src="tela-aacd.js?v=4"></script>
 
 </body>
 </html>
