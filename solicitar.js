@@ -45,48 +45,89 @@ grupos.forEach((g) => {
 });
 
 // ----- Envio -----
-form.addEventListener("submit", (evento) => {
-  evento.preventDefault();
+form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
 
-  // Campos comuns e checkbox dos termos
-  form.querySelectorAll(".campo, .form-check-input").forEach((campo) => {
-    campo.classList.toggle("is-invalid", !campo.checkValidity());
-  });
+    form.querySelectorAll(".campo, .form-check-input").forEach((campo) => {
+        campo.classList.toggle("is-invalid", !campo.checkValidity());
+    });
 
-  // Grupos com várias opções
-  let gruposOk = true;
-  grupos.forEach((g) => {
-    const ok = grupoTemMarcado(g.nome);
-    g.erro.classList.toggle("mostrar", !ok);
-    if (!ok) gruposOk = false;
-  });
+    let gruposOk = true;
 
-  if (!form.checkValidity() || !gruposOk) {
-    const primeiroErro = form.querySelector(".is-invalid, .erro-grupo.mostrar");
-    if (primeiroErro) primeiroErro.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
+    grupos.forEach((g) => {
+        const ok = grupoTemMarcado(g.nome);
+        g.erro.classList.toggle("mostrar", !ok);
 
-  // Reúne os dados (pronto para enviar ao back-end no futuro)
-  const dados = {
-    nome: form.nome.value,
-    email: form.email.value,
-    telefone: form.telefone.value,
-    tipo: form.tipo.value,
-    organizacao: form.organizacao.value,
-    cnpj: form.cnpj.value,
-    cidade: form.cidade.value,
-    impressoras: Number(form.impressoras.value),
-    tecnologias: [...form.querySelectorAll('input[name="tecnologia"]:checked')].map((i) => i.value),
-    materiais: [...form.querySelectorAll('input[name="material"]:checked')].map((i) => i.value),
-    mensagem: form.mensagem.value,
-  };
-  console.log("Solicitação de acesso:", dados);
+        if (!ok) gruposOk = false;
+    });
 
-  // Aqui entra a ligação com o back-end quando ele existir.
-  // Por enquanto, só mostra a tela de sucesso.
-  document.getElementById("emailEnviado").textContent = dados.email;
-  areaForm.classList.add("d-none");
-  areaSucesso.classList.remove("d-none");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!form.checkValidity() || !gruposOk) {
+        const primeiroErro = form.querySelector(".is-invalid, .erro-grupo.mostrar");
+
+        if (primeiroErro) {
+            primeiroErro.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+        return;
+    }
+
+    const dados = {
+        nome: document.getElementById("nome").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        senha: document.getElementById("senha").value,
+        telefone: document.getElementById("telefone").value,
+        tipo: document.getElementById("tipo").value,
+        organizacao: document.getElementById("organizacao").value.trim(),
+        cnpj: document.getElementById("cnpj").value,
+        cidade: document.getElementById("cidade").value.trim(),
+
+        impressoras: Number(document.getElementById("impressoras").value),
+
+        tecnologias: [...form.querySelectorAll('input[name="tecnologia"]:checked')]
+            .map(i => i.value),
+
+        materiais: [...form.querySelectorAll('input[name="material"]:checked')]
+            .map(i => i.value),
+
+        mensagem: document.getElementById("mensagem").value.trim()
+    };
+
+    const botao = form.querySelector('button[type="submit"]');
+
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+
+    try {
+        const response = await fetch("/api/fabricantes/solicitar-acesso", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado.erro || "Não foi possível enviar a solicitação.");
+        }
+
+        document.getElementById("emailEnviado").textContent = dados.email;
+
+        areaForm.classList.add("d-none");
+        areaSucesso.classList.remove("d-none");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+    } catch (error) {
+        console.error("Erro ao enviar solicitação:", error);
+        alert(error.message);
+
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Enviar solicitação";
+    }
 });

@@ -1,82 +1,90 @@
-const form = document.getElementById('formLogin');
-const campoEmail = document.getElementById('email');
-const campoSenha = document.getElementById('senha');
-const btnOlho = document.getElementById('btnOlho');
-const btnEntrar = form.querySelector('.btn-entrar');
 
-// caixa de mensagem criada via JS (serve para erro e para sucesso)
-const caixaMsg = document.createElement('div');
-caixaMsg.className = 'alert d-none';
-caixaMsg.setAttribute('role', 'alert');
-btnEntrar.before(caixaMsg);
+const form = document.getElementById("formLogin");
+const campoEmail = document.getElementById("email");
+const campoSenha = document.getElementById("senha");
+const btnOlho = document.getElementById("btnOlho");
+const iconeOlho = btnOlho.querySelector("i");
+const btnEntrar = form.querySelector('button[type="submit"]');
 
-btnOlho.addEventListener('click', () => {
-  const mostrando = campoSenha.type === 'text';
-  campoSenha.type = mostrando ? 'password' : 'text';
-  btnOlho.querySelector('i').className = mostrando ? 'bi bi-eye' : 'bi bi-eye-slash';
+// Mostrar / esconder senha
+btnOlho.addEventListener("click", () => {
+  const estaOculta = campoSenha.type === "password";
+
+  campoSenha.type = estaOculta ? "text" : "password";
+
+  iconeOlho.classList.toggle("bi-eye", !estaOculta);
+  iconeOlho.classList.toggle("bi-eye-slash", estaOculta);
 });
 
-function mostrarMensagem(msg, tipo) {
-  caixaMsg.textContent = msg;
-  caixaMsg.className = `alert alert-${tipo}`; // 'danger' ou 'success'
-}
+// Área para mensagens de erro
+const mensagem = document.createElement("div");
+mensagem.className = "alert alert-danger d-none mt-3";
+mensagem.setAttribute("role", "alert");
 
-function esconderMensagem() {
-  caixaMsg.classList.add('d-none');
-}
+form.insertBefore(mensagem, btnEntrar);
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  esconderMensagem();
+// Login
+form.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
 
-  const emailOk = campoEmail.checkValidity();
-  const senhaOk = campoSenha.checkValidity();
-  campoEmail.classList.toggle('is-invalid', !emailOk);
-  campoSenha.classList.toggle('is-invalid', !senhaOk);
-  if (!emailOk || !senhaOk) return;
+  mensagem.classList.add("d-none");
+  mensagem.textContent = "";
+
+  // Validação dos campos
+  form.querySelectorAll(".campo").forEach((campo) => {
+    campo.classList.toggle("is-invalid", !campo.checkValidity());
+  });
+
+  if (!form.checkValidity()) {
+    return;
+  }
+
+  const email = campoEmail.value.trim().toLowerCase();
+  const senha = campoSenha.value;
+  const tipo = form.dataset.tipo;
+
+  if (!tipo || !["aacd", "fabricante"].includes(tipo)) {
+    mensagem.textContent = "Tipo de acesso inválido.";
+    mensagem.classList.remove("d-none");
+    return;
+  }
 
   btnEntrar.disabled = true;
-  btnEntrar.textContent = 'Entrando...';
-
-  let loginOk = false;
+  btnEntrar.textContent = "Verificando...";
 
   try {
-    const resposta = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const resposta = await fetch("/api/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
       body: JSON.stringify({
-        email: campoEmail.value.trim(),
-        senha: campoSenha.value,
-        tipo: form.dataset.tipo
+        email: email,
+        senha: senha,
+        tipo: tipo
       })
     });
 
-    let dados;
-    try {
-      dados = await resposta.json();
-    } catch {
-      mostrarMensagem(`Resposta inesperada (HTTP ${resposta.status}). Abra a página por http://127.0.0.1:8000.`, 'danger');
-      return;
+    const resultado = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(resultado.erro || "Não foi possível realizar o login.");
     }
 
-    if (resposta.ok) {
-      loginOk = true;
-      mostrarMensagem(`Login efetuado com sucesso! Bem-vindo(a), ${dados.nome}.`, 'success');
-      btnEntrar.textContent = 'Redirecionando...';
-      setTimeout(() => {
-        window.location.href = dados.redirect;
-      }, 1500);
-    } else {
-      mostrarMensagem(dados.erro || 'Não foi possível entrar.', 'danger');
-    }
-  } catch (err) {
-    console.error(err);
-    mostrarMensagem('Não foi possível conectar ao servidor. Ele está rodando?', 'danger');
+    // Redireciona somente após autenticação bem-sucedida
+    window.location.href = resultado.redirect;
+
+  } catch (erro) {
+    mensagem.textContent =
+      erro.message === "Failed to fetch"
+        ? "Não foi possível conectar ao servidor. Verifique se o backend está iniciado."
+        : erro.message;
+
+    mensagem.classList.remove("d-none");
+
   } finally {
-    // em caso de sucesso, o botão fica travado até o redirecionamento
-    if (!loginOk) {
-      btnEntrar.disabled = false;
-      btnEntrar.textContent = 'Entrar na plataforma';
-    }
+    btnEntrar.disabled = false;
+    btnEntrar.textContent = "Entrar na plataforma";
   }
 });

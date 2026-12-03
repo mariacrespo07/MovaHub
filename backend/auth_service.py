@@ -13,7 +13,7 @@ def autenticar(email: str, senha: str, tipo: str):
     try:
         cursor = conn.cursor(dictionary=True)
 
-        # 1) busca o usuário pelo e-mail e pelo tipo do portal
+        # busca o usuário pelo e-mail e pelo tipo do portal
         cursor.execute(
             """SELECT id_usuario, nome_usuario, email, senha_usuario, tipo, status_usuario
                FROM usuario
@@ -27,6 +27,25 @@ def autenticar(email: str, senha: str, tipo: str):
             return None, MSG_INVALIDO
 
         if usuario["status_usuario"] != "ativo":
+
+            if tipo == "fabricante":
+                cursor.execute("""
+                    SELECT fb.status_fabricante
+                    FROM fabricante_usuario fu
+                    JOIN fabricante fb
+                        ON fb.id_fabricante = fu.id_fabricante
+                    WHERE fu.id_usuario = %s
+                """, (usuario["id_usuario"],))
+
+                fabricante = cursor.fetchone()
+
+                if fabricante:
+                    if fabricante["status_fabricante"] == "pendente":
+                        return None, "Seu cadastro está aguardando aprovação da AACD."
+
+                    if fabricante["status_fabricante"] == "recusado":
+                        return None, "Sua solicitação de acesso foi recusada."
+
             return None, "Usuário inativo. Entre em contato com o administrador."
 
         dados = {
@@ -36,7 +55,7 @@ def autenticar(email: str, senha: str, tipo: str):
             "tipo": tipo,
         }
 
-        # 2) confere o vínculo na tabela específica
+        # confere o vínculo na tabela específica
         if tipo == "aacd":
             cursor.execute(
                 """SELECT f.id_funcionario_aacd, f.cargo,
@@ -50,7 +69,7 @@ def autenticar(email: str, senha: str, tipo: str):
             if not vinculo:
                 return None, "Seu usuário não está vinculado a uma unidade AACD ativa."
             dados["vinculo"] = vinculo
-            dados["redirect"] = "dashboard-aacd.html"
+            dados["redirect"] = "tela-aacd.html"
 
         else:  # fabricante
             cursor.execute(
@@ -67,7 +86,7 @@ def autenticar(email: str, senha: str, tipo: str):
             for v in vinculos:
                 v["administrador"] = bool(v["administrador"])
             dados["vinculos"] = vinculos  # um usuário pode ter vários fabricantes
-            dados["redirect"] = "dashboard-fabricante.html"
+            dados["redirect"] = "tela-fabricante.html"
 
         return dados, None
     finally:

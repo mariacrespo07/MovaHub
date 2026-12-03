@@ -1,0 +1,32 @@
+[1mdiff --git a/backend/__pycache__/auth_service.cpython-314.pyc b/backend/__pycache__/auth_service.cpython-314.pyc[m
+[1mdeleted file mode 100644[m
+[1mindex 475a239..0000000[m
+Binary files a/backend/__pycache__/auth_service.cpython-314.pyc and /dev/null differ
+[1mdiff --git a/backend/__pycache__/config.cpython-314.pyc b/backend/__pycache__/config.cpython-314.pyc[m
+[1mdeleted file mode 100644[m
+[1mindex 9e09e1f..0000000[m
+Binary files a/backend/__pycache__/config.cpython-314.pyc and /dev/null differ
+[1mdiff --git a/backend/__pycache__/database.cpython-314.pyc b/backend/__pycache__/database.cpython-314.pyc[m
+[1mdeleted file mode 100644[m
+[1mindex a46d2f0..0000000[m
+Binary files a/backend/__pycache__/database.cpython-314.pyc and /dev/null differ
+[1mdiff --git a/backend/config.py b/backend/config.py[m
+[1mindex 866318f..4062a29 100644[m
+[1m--- a/backend/config.py[m
+[1m+++ b/backend/config.py[m
+[36m@@ -3,10 +3,10 @@[m [mimport os[m
+ DB_CONFIG = {[m
+     "host": os.environ.get("DB_HOST", "localhost"),[m
+     "user": os.environ.get("DB_USER", "root"),[m
+[31m-    "password": os.environ.get("DB_PASSWORD", "tinCTrom"),[m
+[32m+[m[32m    "password": os.environ.get("DB_PASSWORD", "mysql1510197129022008"),[m
+     "database": os.environ.get("DB_NAME", "movahub"),[m
+ }[m
+ [m
+ HOST = "localhost"[m
+[31m-PORT = 8081[m
+[31m-SESSAO_DURACAO = 60 * 60  # 1 hora, em segundos[m
+\ No newline at end of file[m
+[32m+[m[32mPORT = 8000[m
+[32m+[m[32mSESSAO_DURACAO = 60 * 60[m[41m  [m
+\ No newline at end of file[m

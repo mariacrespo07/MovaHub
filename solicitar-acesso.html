@@ -62,7 +62,7 @@
           <div id="areaForm">
             <span class="tag-rosa">Fabricante</span>
             <h2 class="titulo-form">Solicitar acesso</h2>
-            <p class="subtitulo-form">Preencha os dados abaixo. Não é preciso criar senha agora.</p>
+            <p class="subtitulo-form">Preencha os dados abaixo e crie sua senha para acessar a plataforma após a aprovação.</p>
 
             <form id="formSolicitar" novalidate>
 
@@ -88,6 +88,21 @@
                          placeholder="(11) 90000-0000" minlength="14" maxlength="15" required>
                   <div class="invalid-feedback">Digite um telefone com DDD.</div>
                 </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                  <label for="senha" class="form-label">Senha</label>
+                  <input
+                      type="password"
+                      id="senha"
+                      class="form-control campo"
+                      placeholder="Mínimo de 8 caracteres"
+                      minlength="8"
+                      required
+                  >
+                  <div class="invalid-feedback">
+                      A senha deve ter pelo menos 8 caracteres.
+                  </div>
               </div>
 
               <!-- 2. FabLab ou empresa -->
@@ -210,8 +225,8 @@
               A AACD vai analisar seus dados. Você receberá a resposta no e-mail
               <strong id="emailEnviado"></strong>.
             </p>
-            <a href="index.html" class="btn-entrar d-block text-center text-decoration-none w-100 pt-3">
-              Voltar ao início
+            <a href="tela-fabricante.html" class="btn-entrar d-block text-center text-decoration-none w-100 pt-3">
+              Entrar na plataforma
             </a>
           </div>
 
